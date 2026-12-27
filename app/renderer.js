@@ -65,9 +65,24 @@ window.addEventListener('view-ready', event => {
     }
 
     function zoomCanvas(event) {
+        const image = view.displayedImage;
+        if (!image) return;
+
+        const before = image.getBoundingClientRect();
         const scrollAmount = event.deltaY / 90;
         const inverse = -1;
         applyZoom(inverse * scrollAmount * zoomDelta);
+        if (!before.width || !before.height) return;
+
+        // Keep the same point of the image under the pointer. The browser
+        // clamps scrolling to each axis and the grid centers images that fit.
+        const x = (event.clientX - before.left) / before.width;
+        const y = (event.clientY - before.top) / before.height;
+        const after = image.getBoundingClientRect();
+        event.currentTarget.scrollBy(
+            after.left + x * after.width - event.clientX,
+            after.top + y * after.height - event.clientY
+        );
     }
 
     function applyZoom(amount) {
